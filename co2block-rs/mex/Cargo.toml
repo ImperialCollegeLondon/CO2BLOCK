@@ -1,0 +1,25 @@
+[package]
+name = "mex"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = []
+rayon = ["co2block/rayon"]
+
+[dependencies.rustmex]
+workspace = true
+features = ["entrypoint"]
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+
+[dependencies.co2block]
+path = "../"
+features = ["api", "mex"]
+
+[lints]
+workspace = true

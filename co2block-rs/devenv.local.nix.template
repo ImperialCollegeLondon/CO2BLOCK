@@ -1,0 +1,3 @@
+{
+  env.MATLAB_LIB_DIR = "/Applications/MATLAB_R2026b.app/bin/maca64";
+}

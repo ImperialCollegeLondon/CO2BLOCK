@@ -1,0 +1,13 @@
+[package]
+name = "co2block-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies.co2block]
+path = "../"
+features = ["api", "clap", "rayon"]
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+[[language]]
+name = "nix"
+language-servers = ["devenv-lsp"]
+
+[language-server.devenv-lsp]
+command = "devenv"
+args = ["lsp"]
+
+[language-server.rust-analyzer.config.check]
+command = "clippy"
+extraArgs = ["--no-deps","--profile=fast-build"]
+
+[language-server.rust-analyzer.config]
+cargo.features = "all"
+cargo.targetDir = true

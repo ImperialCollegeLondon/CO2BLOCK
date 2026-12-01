@@ -1,0 +1,2 @@
+# criterion_home = "./benches/criterion"
+plotting_backend = "plotters"

@@ -1,0 +1,2 @@
+shallowest_depth,mean_depth,thickness,area,permeability,porosity,rock_compress,water_compress,pressure_top,pressure_center,co2_density,co2_viscosity,water_viscosity,salinity,temperature_center,total_max_princ_stress,princ_stress_ratio,rock_friction_angle,rock_cohesion,rock_tensile_strength
+1500 m,2000 m,100 m,1000 km²,100 mD,0.2,0.0005 MPa⁻¹,3e-4 MPa⁻¹,15 MPa,20 MPa,,,,,50 °C,50 MPa,,,,
