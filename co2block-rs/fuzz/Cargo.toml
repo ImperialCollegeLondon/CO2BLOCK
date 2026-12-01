@@ -1,0 +1,25 @@
+[package]
+name = "co2block-fuzz"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = { workspace = true}
+
+[dependencies.co2block]
+path = ".."
+features = ["arbitrary","mimalloc"]
+
+[[bin]]
+name = "fuzz"
+path = "fuzz_targets/fuzz.rs"
+test = false
+doc = false
+bench = false
+
+[lints]
+workspace = true

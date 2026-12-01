@@ -1,0 +1,249 @@
+[workspace]
+members = [".", "fuzz", "mex", "cli"]
+
+[workspace.package]
+version = "2026.11.28"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[package]
+name = "co2block"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "co2block"
+crate-type = ["lib"]
+path = "./src/lib.rs"
+
+[features]
+default = ["validator"]
+serde = ["dep:serde", "dep:serde_with", "uom/serde", "insta/serde"]
+mimalloc = ["dep:mimalloc"]
+validator = [
+    "dep:validator",
+    "uom/serde",
+] # TODO: remove this dependency altogether
+arbitrary = ["dep:arbitrary"]
+csv = ["dep:csv"]
+builder = ["dep:bon"]
+rayon = ["dep:rayon"]
+api = [
+    "dep:serde_json",
+    "dep:yaml_serde",
+    "dep:anyhow",
+    "serde",
+    "csv",
+    "builder",
+]
+mex = ["dep:rustmex", "rustmex/matlab800", "serde"]
+
+[workspace.dependencies]
+rayon = "1.12.0"
+derive_more = { version = "2.1.1", features = [
+    "as_ref",
+    "deref",
+    "from",
+    "from_str",
+    "index",
+    "into",
+    "display",
+] }
+# Rayon workers must never allocate through MATLAB's memory manager.
+rustmex = { version = "0.6.4", default-features = false, features = [
+    "matlab800",
+] }
+
+[workspace.dependencies.arbitrary]
+version = "1.4.2"
+features = ["derive"]
+
+[dependencies]
+anyhow = { version = "1.0.104", features = ["backtrace"], optional = true }
+num-traits = { version = "0.2.19", default-features = false }
+roots = "0.0.8"
+bon = { version = "3.10.1", optional = true }
+lambert_w = { version = "2.0.5", features = ["std"] }
+rayon = { workspace = true, optional = true }
+clap = { version = "4.6.7", features = ["derive"], optional = true }
+rustmex = { workspace = true, optional = true }
+serde_json = { version = "1.0.154", optional = true }
+yaml_serde = { version = "0.10.7", optional = true }
+derive_more = { workspace = true }
+# noisy_float = { version = "0.2.1", features = ["serde"] }
+# typed_floats = { version = "1.0.7", features = ["ensure_no_undefined_behavior", "serde"] }
+# pyo3 = "0.29.3"
+# fearless_simd = "1.1.0"
+# cached = "4.0.1"
+# orx-parallel = "4.1.1"
+# log = { version = "0.4.34", features = ["std"] }
+# cubecl = { version = "0.11.0", features = ["autotune-checks", "cpu", "cuda", "metal", "webgpu"] }
+
+[dependencies.uom]
+version = "0.38.0"
+default-features = false
+features = ["std", "f64", "si"]
+
+[dependencies.ordered-float]
+version = "5.5.0"
+default-features = false
+features = ["std"]
+
+# [dependencies.dyn_quantity]
+# version = "0.5.13"
+# default-features = false
+# optional = true
+
+[dependencies.serde]
+version = "1.0.229"
+features = ["derive"]
+optional = true
+
+[dependencies.serde_with]
+version = "3.21.0"
+optional = true
+default-features = false
+features = ["std", "macros"]
+
+[dependencies.mimalloc]
+version = "0.1.52"
+optional = true
+
+[dependencies.validator] # TODO: consider removing because its runtime checks
+version = "0.21.0"
+features = ["derive"]
+optional = true
+
+[dependencies.arbitrary]
+workspace = true
+optional = true
+
+[dependencies.csv]
+version = "1.4.0"
+optional = true
+
+[dev-dependencies]
+insta = { version = "1.48.0", features = ["csv", "filters"] }
+criterion = { version = "0.8.2", features = ["html_reports"] }
+
+[[bench]]
+name = "main"
+harness = false
+required-features = ["serde", "csv", "builder"]
+
+[[test]]
+name = "api"
+required-features = ["api"]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = true
+overflow-checks = true
+
+[profile.fuzz]
+inherits = "release"
+debug = true
+strip = "none"
+
+[profile.fast-build]
+inherits = "dev"
+opt-level = 0
+debug = false
+debug-assertions = false
+overflow-checks = false
+incremental = true
+codegen-units = 256
+lto = false
+panic = "abort"
+strip = "none"
+
+[workspace.lints.rust]
+unused = { level = "warn" }
+absolute_paths_not_starting_with_crate = "warn" #  fully qualified paths that start with a module name instead of `crate`, `self`, or an extern crate name
+ambiguous_negative_literals = "warn"            #  ambiguous negative literals operations
+deprecated_in_future = "warn"                   #  detects use of items that will be deprecated in a future version
+deref_into_dyn_supertrait = "warn"              #  `Deref` implementation with a supertrait trait object for output is shadowed by trait upcasting
+# edition_2024_expr_fragment_specifier = "warn"   #  The `expr` fragment specifier will accept more expressions in the 2024 edition. To keep the existing behavior, use the
+elided_lifetimes_in_paths = "warn"      #  hidden lifetime parameters in types are deprecated
+explicit_outlives_requirements = "warn" #  outlives requirements can be inferred
+ffi_unwind_calls = "warn"               #  call to foreign functions or function pointers with FFI_unwind ABI
+if_let_rescope = "warn"                 #  `if let` assigns a shorter lifetime to temporary values being pattern-matched against in Edition 2024 and rewriting in
+impl_trait_overcaptures = "warn"        #  `impl Trait` will capture more lifetimes than possibly intended in edition 2024
+impl_trait_redundant_captures = "warn"  #  redundant precise-capturing `use<...>` syntax on an `impl Trait`
+keyword_idents_2018 = "warn"            #  detects edition keywords being used as an identifier
+keyword_idents_2024 = "warn"            #  detects edition keywords being used as an identifier
+let_underscore_drop = "warn"            #  non_binding let on a type that has a destructor
+linker_info = "warn"                    #  linker warnings known to be informational-only and not indicative of a problem
+macro_use_extern_crate = "warn"         #  the `#[macro_use]` attribute is now deprecated in favor of using macros via the module system
+meta_variable_misuse = "warn"           #  possible meta_variable misuse at macro definition
+missing_debug_implementations = "warn"  #  detects missing implementations of Debug
+# TODO: enable and document everything
+# missing_docs = "warn"                                 #  detects missing documentation for public members
+missing_unsafe_on_extern = "warn"                     #  detects missing unsafe keyword on extern declarations
+non_ascii_idents = "warn"                             #  detects non_ASCII identifiers
+raw_borrows_via_references = "warn"                   #  creating raw borrows via references is discouraged
+redundant_imports = "warn"                            #  imports that are redundant due to being imported already
+redundant_lifetimes = "warn"                          #  detects lifetime parameters that are redundant because they are equal to some other named lifetime
+rust_2021_incompatible_closure_captures = "warn"      #  detects closures affected by Rust 2021 changes
+rust_2021_incompatible_or_patterns = "warn"           #  detects usage of old versions of or_patterns
+rust_2021_prefixes_incompatible_syntax = "warn"       #  identifiers that will be parsed as a prefix in Rust 2021
+rust_2021_prelude_collisions = "warn"                 #  detects the usage of trait methods which are ambiguous with traits added to the prelude in future editions
+rust_2024_guarded_string_incompatible_syntax = "warn" #  will be parsed as a guarded string in Rust 2024
+rust_2024_incompatible_pat = "warn"                   #  detects patterns whose meaning will change in Rust 2024
+rust_2024_prelude_collisions = "warn"                 #  detects the usage of trait methods which are ambiguous with traits added to the prelude in future editions
+single_use_lifetimes = "warn"                         #  detects lifetime parameters that are only used once
+tail_expr_drop_order = "warn"                         #  Detect and warn on significant change in drop order in tail expression location
+trivial_casts = "warn"                                #  detects trivial casts which could be removed
+trivial_numeric_casts = "warn"                        #  detects trivial casts of numeric types which could be removed
+unit_bindings = "warn"                                #  binding is useless because it has the unit `()` type
+unnameable_types = "warn"                             #  effective visibility of a type is larger than the area in which it can be named
+unreachable_pub = "warn"                              #  `pub` items not reachable from crate root
+unsafe_attr_outside_unsafe = "warn"                   #  detects unsafe attributes outside of unsafe
+unsafe_code = "warn"                                  #  usage of `unsafe` code and other potentially unsound constructs
+unsafe_op_in_unsafe_fn = "warn"                       #  unsafe operations in unsafe functions without an explicit unsafe block are deprecated
+unstable_features = "warn"                            #  enabling unstable features
+unused_crate_dependencies = "warn"                    #  crate dependencies that are never used
+unused_extern_crates = "warn"                         #  extern crates that are never used
+unused_import_braces = "warn"                         #  unnecessary braces around an imported item
+unused_lifetimes = "warn"                             #  detects lifetime parameters that are never used
+unused_macro_rules = "warn"                           #  detects macro rules that were not used
+unused_qualifications = "warn"                        #  detects unnecessarily qualified names
+unused_results = "warn"                               #  unused result of an expression in a statement
+variant_size_differences = "warn"                     #
+
+[workspace.lints.rustdoc]
+all = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# restriction = {level = "warn", priority = -1} # TODO: keep experimenting
+doc_paragraphs_missing_punctuation = "allow"
+arithmetic_side_effects = "allow"
+question_mark_used = "allow"
+implicit_return = "allow"
+missing_docs_in_private_items = "allow"
+absolute_paths = "allow"
+arbitrary_source_item_ordering = "allow"
+missing_trait_methods = "allow"
+std_instead_of_alloc = "allow"
+single_call_fn = "allow"
+default_numeric_fallback = "allow"
+exhaustive_enums = "allow"
+missing_inline_in_public_items = "allow"
+string_add = "allow"
+pub_use = "allow"
+exhaustive_structs = "allow"
+shadow_reuse = "allow"
+separated_literal_suffix = "allow"
+pub_with_shorthand = "allow"
+float_arithmetic = "allow"
+
+[workspace.lints.cargo]
+unused_dependencies = "warn"
+
+[lints]
+workspace = true
